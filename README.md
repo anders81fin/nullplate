@@ -14,7 +14,7 @@ That is not a promise you have to take on trust. The app declares no `INTERNET` 
 aapt2 dump permissions app-debug.apk
 ```
 
-Android's own cloud backup is switched off too (`allowBackup="false"`). Left on, the system would copy the app's data to the user's Google Drive without the app needing any permission at all, which would have made "stays on the phone" untrue no matter what the app did.
+Android's own cloud backup is switched off too (`allowBackup="false"`). Left on, the system would copy the app's data to the user's Google Drive without the app needing any permission at all, which would have made "stays on the phone" untrue no matter what the app did. The same goes for the phone-to-phone transfer offered when setting up a new device: the app's data extraction rules exclude it from that too.
 
 The trade is that nothing else keeps a copy of your history, so **Export** writes it to a JSON file wherever you choose, and **Import** reads one back — for a new phone, or just to keep a copy you can read.
 
