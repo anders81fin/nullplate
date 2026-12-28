@@ -34,19 +34,19 @@ class StatsTest {
     }
 
     @Test
-    fun `recent drops fasts shorter than twelve hours`() {
-        val entries = listOf(entry(1, 11.9), entry(2, 12.0))
-        assertEquals(listOf(2L), recentLongFasts(entries).map { it.end })
+    fun `fasts shorter than twelve hours do not count`() {
+        val entries = listOf(entry(1, 11.99), entry(2, 12.0))
+        assertEquals(listOf(2L), countedFasts(entries).map { it.end })
     }
 
     @Test
     fun `recent lists newest first and caps at three`() {
         val entries = listOf(entry(10, 13.0), entry(40, 14.0), entry(20, 15.0), entry(30, 16.0))
-        assertEquals(listOf(40L, 30L, 20L), recentLongFasts(entries).map { it.end })
+        assertEquals(listOf(40L, 30L, 20L), recentFasts(entries).map { it.end })
     }
 
     @Test
-    fun `longest ignores the twelve hour floor and ranks by duration`() {
+    fun `longest ranks by duration`() {
         val entries = listOf(entry(1, 5.0), entry(2, 30.0), entry(3, 9.0))
         assertEquals(listOf(30.0, 9.0, 5.0), longestFasts(entries).map { it.actualHours })
     }

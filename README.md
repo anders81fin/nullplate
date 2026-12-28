@@ -25,10 +25,12 @@ Your fasting history is health data. It belongs on your own device, and here it 
 - **Ongoing notification** counting up from the moment the fast started, with the current physiology stage as its text.
 - **Fasting : eating ratio presets** — 14:10, 16:8, 18:6, 20:4, 22:2, and UMAD? (24:0, the joke option).
 - **Eating-window tracking** — once a fast ends, the same counter runs against the eating-window target implied by the ratio you picked (`24 - fasting hours`).
+- **Fix the start time** — forgot to press the button? While fasting, tap "Started … · Edit" and enter the real time. The moment it stands for is shown before you save, and the arrows beside it step to an earlier or later day; it cannot be in the future, before your previous fast ended, or more than 14 days back.
 - **Stop whenever you like** — the clock is not a one-way street. "Discard" abandons a running fast without writing it to history (so a mistaken start cannot pad your streak), and "Stop" closes the eating window. Either one leaves the counter, the widget and the ongoing notification quiet until you start the next fast.
 - **Progress bar** and a **streak counter** for fasts that hit their target.
 - **Physiology-stage commentary** — a tongue-in-cheek line that updates through the fast (blood sugar, glycogen, the metabolic switch, ketosis, autophagy) and through the eating window (fueling up, window closing, into overtime). Not medical advice — it's a timer, not a lab.
-- **Recent history** — the last three completed fasts of at least 12h, with actual vs. target hours.
+- **Only real fasts count** — a fast ended before 12h is not saved: "End fast" then behaves like "Discard", and it affects neither the history, the streak nor the eating window.
+- **Recent history** — the last three completed fasts, with actual vs. target hours.
 - **Longest fasts** — the three longest fasts ever measured, regardless of when they happened.
 - **Hourly nudges** — a notification on the hour, both while fasting and during the eating window.
 - **Home screen widget** — the same ring, filling, with the clock in the middle.
