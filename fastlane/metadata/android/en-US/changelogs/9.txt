@@ -1,0 +1,7 @@
+Forgot to press start? While fasting, tap "Started … · Edit" and set the real time, up to 14 days back.
+
+Fasts under 12 hours are no longer saved: ending one early discards it. Older short fasts are hidden from the lists and streak.
+
+Your history no longer moves to a new phone by itself. Use Export and Import.
+
+Also fixed: Export and Import no longer crash on a phone without a file picker.
