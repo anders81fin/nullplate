@@ -67,7 +67,8 @@ class NullPlateViewModel(app: Application) : AndroidViewModel(app) {
         val context = getApplication<Application>()
         val text = encodeBackup(repository.exportBackup())
         runCatching {
-            context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) }
+            val out = context.contentResolver.openOutputStream(uri) ?: error("unwritable")
+            out.use { it.write(text.toByteArray()) }
         }.fold(
             onSuccess = { toast("Backup saved") },
             onFailure = { toast("Could not write that file") },

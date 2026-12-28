@@ -48,7 +48,7 @@ State lives in two DataStore files — the current fast and the completed histor
 
 The app declares two: `POST_NOTIFICATIONS`, without which the timer and the nudges have nowhere to appear, and `RECEIVE_BOOT_COMPLETED`, which restores the running timer after a restart.
 
-WorkManager, the library that schedules the hourly nudges, merges in three more of its own — `ACCESS_NETWORK_STATE`, `WAKE_LOCK` and `FOREGROUND_SERVICE`. None are used by this app's code, and none of them grant network access.
+WorkManager, the library that schedules the hourly nudges, merges in two more of its own — `WAKE_LOCK` and `FOREGROUND_SERVICE`. Neither is used by this app's code, and neither grants network access. (It also declares `ACCESS_NETWORK_STATE`, which the manifest removes.)
 
 ## Building
 

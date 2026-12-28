@@ -1,5 +1,8 @@
 package io.github.anders81fin.nullplate.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -28,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -58,6 +62,7 @@ fun NullPlateScreen(modifier: Modifier = Modifier, viewModel: NullPlateViewModel
         ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let(viewModel::importFrom) }
 
+    val context = LocalContext.current
     val state = status.state
     val fasting = state.fasting
     val elapsed = if (fasting) elapsedHours(state.startedAt, now) else 0.0
@@ -209,13 +214,17 @@ fun NullPlateScreen(modifier: Modifier = Modifier, viewModel: NullPlateViewModel
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedButton(
-                onClick = { exportLauncher.launch("null-plate-backup.json") },
+                onClick = {
+                    openPicker(context) { exportLauncher.launch("null-plate-backup.json") }
+                },
                 modifier = Modifier.weight(1f),
             ) {
                 Text("Export")
             }
             OutlinedButton(
-                onClick = { importLauncher.launch(arrayOf("application/json")) },
+                onClick = {
+                    openPicker(context) { importLauncher.launch(arrayOf("application/json")) }
+                },
                 modifier = Modifier.weight(1f),
             ) {
                 Text("Import")
@@ -235,6 +244,17 @@ fun NullPlateScreen(modifier: Modifier = Modifier, viewModel: NullPlateViewModel
                 .fillMaxWidth()
                 .padding(top = 8.dp),
         )
+    }
+}
+
+// Export and Import hand off to the system's document picker. A device can be
+// without one (disabled, or stripped from the ROM), and launching it then
+// throws, which would take the whole app down.
+private fun openPicker(context: Context, launch: () -> Unit) {
+    try {
+        launch()
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, "No file picker on this device", Toast.LENGTH_SHORT).show()
     }
 }
 
