@@ -63,11 +63,21 @@ class NullPlateViewModel(app: Application) : AndroidViewModel(app) {
         syncSurfaces()
     }
 
+    fun setStart(startedAt: Long) = viewModelScope.launch {
+        if (repository.setStart(startedAt)) {
+            // Re-arms the nudge on the new hour marks and moves both chronometers.
+            syncSurfaces()
+        } else {
+            toast("Couldn't save that time")
+        }
+    }
+
     fun exportTo(uri: Uri) = viewModelScope.launch(Dispatchers.IO) {
         val context = getApplication<Application>()
         val text = encodeBackup(repository.exportBackup())
         runCatching {
-            context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) }
+            val out = context.contentResolver.openOutputStream(uri) ?: error("unwritable")
+            out.use { it.write(text.toByteArray()) }
         }.fold(
             onSuccess = { toast("Backup saved") },
             onFailure = { toast("Could not write that file") },

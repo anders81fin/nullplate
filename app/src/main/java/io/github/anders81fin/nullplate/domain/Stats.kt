@@ -1,7 +1,6 @@
 package io.github.anders81fin.nullplate.domain
 
 const val RECENT_COUNT = 3
-const val RECENT_MIN_HOURS = 12.0
 const val LONGEST_COUNT = 3
 
 fun computeStreak(entries: List<FastEntry>): Int {
@@ -13,9 +12,8 @@ fun computeStreak(entries: List<FastEntry>): Int {
     return streak
 }
 
-fun recentLongFasts(entries: List<FastEntry>): List<FastEntry> =
-    entries.filter { it.actualHours >= RECENT_MIN_HOURS }
-        .sortedByDescending { it.end }
+fun recentFasts(entries: List<FastEntry>): List<FastEntry> =
+    entries.sortedByDescending { it.end }
         .take(RECENT_COUNT)
 
 fun longestFasts(entries: List<FastEntry>): List<FastEntry> =

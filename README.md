@@ -14,7 +14,7 @@ That is not a promise you have to take on trust. The app declares no `INTERNET` 
 aapt2 dump permissions app-debug.apk
 ```
 
-Android's own cloud backup is switched off too (`allowBackup="false"`). Left on, the system would copy the app's data to the user's Google Drive without the app needing any permission at all, which would have made "stays on the phone" untrue no matter what the app did.
+Android's own cloud backup is switched off too (`allowBackup="false"`). Left on, the system would copy the app's data to the user's Google Drive without the app needing any permission at all, which would have made "stays on the phone" untrue no matter what the app did. The same goes for the phone-to-phone transfer offered when setting up a new device: the app's data extraction rules exclude it from that too.
 
 The trade is that nothing else keeps a copy of your history, so **Export** writes it to a JSON file wherever you choose, and **Import** reads one back — for a new phone, or just to keep a copy you can read.
 
@@ -25,10 +25,12 @@ Your fasting history is health data. It belongs on your own device, and here it 
 - **Ongoing notification** counting up from the moment the fast started, with the current physiology stage as its text.
 - **Fasting : eating ratio presets** — 14:10, 16:8, 18:6, 20:4, 22:2, and UMAD? (24:0, the joke option).
 - **Eating-window tracking** — once a fast ends, the same counter runs against the eating-window target implied by the ratio you picked (`24 - fasting hours`).
+- **Fix the start time** — forgot to press the button? While fasting, tap "Started … · Edit" and enter the real time. The moment it stands for is shown before you save, and the arrows beside it step to an earlier or later day; it cannot be in the future, before your previous fast ended, or more than 14 days back.
 - **Stop whenever you like** — the clock is not a one-way street. "Discard" abandons a running fast without writing it to history (so a mistaken start cannot pad your streak), and "Stop" closes the eating window. Either one leaves the counter, the widget and the ongoing notification quiet until you start the next fast.
 - **Progress bar** and a **streak counter** for fasts that hit their target.
 - **Physiology-stage commentary** — a tongue-in-cheek line that updates through the fast (blood sugar, glycogen, the metabolic switch, ketosis, autophagy) and through the eating window (fueling up, window closing, into overtime). Not medical advice — it's a timer, not a lab.
-- **Recent history** — the last three completed fasts of at least 12h, with actual vs. target hours.
+- **Only real fasts count** — a fast ended before 12h is not saved: "End fast" then behaves like "Discard", and it affects neither the history, the streak nor the eating window.
+- **Recent history** — the last three completed fasts, with actual vs. target hours.
 - **Longest fasts** — the three longest fasts ever measured, regardless of when they happened.
 - **Hourly nudges** — a notification on the hour, both while fasting and during the eating window.
 - **Home screen widget** — the same ring, filling, with the clock in the middle.
@@ -48,7 +50,7 @@ State lives in two DataStore files — the current fast and the completed histor
 
 The app declares two: `POST_NOTIFICATIONS`, without which the timer and the nudges have nowhere to appear, and `RECEIVE_BOOT_COMPLETED`, which restores the running timer after a restart.
 
-WorkManager, the library that schedules the hourly nudges, merges in three more of its own — `ACCESS_NETWORK_STATE`, `WAKE_LOCK` and `FOREGROUND_SERVICE`. None are used by this app's code, and none of them grant network access.
+WorkManager, the library that schedules the hourly nudges, merges in two more of its own — `WAKE_LOCK` and `FOREGROUND_SERVICE`. Neither is used by this app's code, and neither grants network access. (It also declares `ACCESS_NETWORK_STATE`, which the manifest removes.)
 
 ## Building
 

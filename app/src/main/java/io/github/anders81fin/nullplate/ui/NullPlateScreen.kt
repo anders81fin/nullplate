@@ -1,5 +1,8 @@
 package io.github.anders81fin.nullplate.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -20,20 +23,27 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.anders81fin.nullplate.R
+import io.github.anders81fin.nullplate.data.FastingStatus
 import io.github.anders81fin.nullplate.data.counting
 import io.github.anders81fin.nullplate.data.eatingWindowOpen
 import io.github.anders81fin.nullplate.domain.PRESETS
@@ -58,8 +68,10 @@ fun NullPlateScreen(modifier: Modifier = Modifier, viewModel: NullPlateViewModel
         ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let(viewModel::importFrom) }
 
+    val context = LocalContext.current
     val state = status.state
     val fasting = state.fasting
+    var editingStart by rememberSaveable { mutableStateOf(false) }
     val elapsed = if (fasting) elapsedHours(state.startedAt, now) else 0.0
     val targetReached = fasting && elapsed >= state.targetHours
     val eatingTarget = eatingTargetHours(state.targetHours)
@@ -105,6 +117,25 @@ fun NullPlateScreen(modifier: Modifier = Modifier, viewModel: NullPlateViewModel
         else -> 0.0
     }.toFloat()
 
+    // Gone with the fast: a later one must not open with the dialog already up.
+    // The initial, not yet loaded status is not fasting either, so wait for a
+    // real one or a rotation would close the dialog.
+    LaunchedEffect(status) {
+        if (!fasting && status != FastingStatus()) editingStart = false
+    }
+    if (editingStart && fasting) {
+        StartTimeDialog(
+            startedAt = state.startedAt,
+            lastEnd = status.lastEnd,
+            now = now,
+            onSave = {
+                editingStart = false
+                viewModel.setStart(it)
+            },
+            onDismiss = { editingStart = false },
+        )
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -127,6 +158,15 @@ fun NullPlateScreen(modifier: Modifier = Modifier, viewModel: NullPlateViewModel
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
+
+        if (fasting) {
+            TextButton(
+                onClick = { editingStart = true },
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            ) {
+                Text("Started ${startLabel(state.startedAt, now)} · Edit")
+            }
+        }
 
         Text(
             text = heroBlurb,
@@ -209,13 +249,17 @@ fun NullPlateScreen(modifier: Modifier = Modifier, viewModel: NullPlateViewModel
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedButton(
-                onClick = { exportLauncher.launch("null-plate-backup.json") },
+                onClick = {
+                    openPicker(context) { exportLauncher.launch("null-plate-backup.json") }
+                },
                 modifier = Modifier.weight(1f),
             ) {
                 Text("Export")
             }
             OutlinedButton(
-                onClick = { importLauncher.launch(arrayOf("application/json")) },
+                onClick = {
+                    openPicker(context) { importLauncher.launch(arrayOf("application/json")) }
+                },
                 modifier = Modifier.weight(1f),
             ) {
                 Text("Import")
@@ -235,6 +279,17 @@ fun NullPlateScreen(modifier: Modifier = Modifier, viewModel: NullPlateViewModel
                 .fillMaxWidth()
                 .padding(top = 8.dp),
         )
+    }
+}
+
+// Export and Import hand off to the system's document picker. A device can be
+// without one (disabled, or stripped from the ROM), and launching it then
+// throws, which would take the whole app down.
+private fun openPicker(context: Context, launch: () -> Unit) {
+    try {
+        launch()
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, "No file picker on this device", Toast.LENGTH_SHORT).show()
     }
 }
 
