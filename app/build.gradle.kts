@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.anders81fin.nullplate"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.1.2"
+        versionCode = 9
+        versionName = "1.2.0"
     }
 
     // Credentials live outside the repository. Without them the release build
